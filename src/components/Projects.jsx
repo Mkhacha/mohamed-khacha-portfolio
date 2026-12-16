@@ -1,8 +1,108 @@
 import { useState, useEffect } from 'react';
 import useScrollReveal from '../hooks/useScrollReveal';
 
+// Every figure in `metric` / `results` below is taken from the project's own README
+// (measured runs, not estimates). Keep it that way when adding projects.
 const allProjects = [
-  // ─── Set 1: Top Flagships (Face Anti-Spoofing, Geochem, Darija Toxicity, Behavia) ───
+  // ─── Latest Research (2026) ───
+  {
+    id: 'khettara',
+    name: 'Khettara Detector',
+    isNew: true,
+    category: 'Geospatial AI · Remote Sensing',
+    tagline: 'Reading Cold-War Spy-Satellite Film for Lost Water Channels',
+    shortDesc:
+      'A U-Net that finds the shafts of centuries-old underground irrigation channels on declassified 1970 CORONA imagery, links them into lines, and tracks their fate to 2026.',
+    tags: ['PyTorch', 'U-Net', 'Geospatial', 'CORONA / HEXAGON', 'Sentinel-2'],
+    url: 'https://github.com/0khacha/khettara-detector',
+    metric: { value: '0.89', label: 'F1 · held-out test band' },
+    results: [
+      { value: '0.89', label: 'Shaft F1 at 5 m (baseline 0.62)' },
+      { value: '23/24', label: 'Held-out khettaras recovered' },
+      { value: '5,054', label: 'Shafts hand-annotated' },
+    ],
+    overview:
+      'Khettaras (qanats) are underground channels that have watered Moroccan oases for centuries. This personal research project maps them from declassified CORONA (1970) and HEXAGON (1980) imagery and measures what is still visible on Sentinel-2 in 2026, over Jorf/Fezna and the lower Todgha valley.',
+    architecture:
+      'Raw CORONA strips georeferenced with 341 automatic GCPs against Sentinel-2 (TPS warp, median error 8.3 m). A U-Net heatmap model detects shaft mounds; detections are linked into channels along the local row direction, oriented head-to-mouth with the Copernicus DEM, and adapted to HEXAGON with pseudo-labels under spatially blocked cross-validation.',
+    impact:
+      'F1 0.890 (95% CI 0.858–0.915) on a held-out band versus 0.618 for a classical LoG baseline. 99.6% of 66.2 km of 1970 channels persist in 1980, while at least 32.4% still leave a trace on 2026 imagery: a measured record of a disappearing heritage.',
+    highlights: ['U-Net Heatmap Detection', 'Declassified Satellite Imagery', 'Block-Bootstrap CIs', '56-Year Change Analysis'],
+  },
+  {
+    id: 'legal-rag',
+    name: 'Morocco Legal RAG',
+    isNew: true,
+    category: 'NLP · Retrieval-Augmented Generation',
+    tagline: 'Trilingual Legal Assistant with Verified Citations',
+    shortDesc:
+      'Ask about Moroccan law in French, Arabic or Darija. Every statement rests on a machine-checked verbatim quote of the official article, or the system honestly says "not found".',
+    tags: ['RAG', 'BGE-M3', 'Qdrant', 'Hybrid Search', 'FastAPI', 'Docker'],
+    url: 'https://github.com/0khacha/morocco-legal-rag',
+    metric: { value: '89%', label: 'Recall@5 · golden set' },
+    results: [
+      { value: '89%', label: 'Recall@5 (MRR 0.794)' },
+      { value: '27/27', label: 'Unanswerable questions refused' },
+      { value: '5%', label: 'Wrong answers (vs 22% extractive)' },
+    ],
+    overview:
+      'A retrieval-augmented legal assistant over the Code du travail, the Code de la famille and law 09-08 on personal data, built for a trilingual country where the authoritative text is Arabic and many real questions arrive in Darija or Arabizi.',
+    architecture:
+      'Official AR/FR PDFs are ingested, paired article by article and chunked by alinéa. Darija queries are rewritten into legal MSA/French, retrieved with BM25 + BGE-M3 dense vectors fused by RRF in Qdrant, reranked by an int8 ONNX bge-reranker-v2-m3, and answered by any OpenAI-compatible LLM or Gemini, with every quote, number and cited article checked against the source.',
+    impact:
+      'On a 151-question golden set: 89% Recall@5, 73% correct answers with only 5% wrong, and every unanswerable question correctly refused. Served through FastAPI streaming, a bilingual right-to-left Streamlit UI and Docker Compose, with an extractive fallback when the LLM is down.',
+    highlights: ['Hybrid Search + Reranking', 'Citation Verification', 'Darija / Arabizi Rewriting', 'Golden-Set Evaluation'],
+  },
+  {
+    id: 'semantic-saturation',
+    name: 'Semantic Saturation',
+    isNew: true,
+    category: 'NLP Research · Benchmarking',
+    tagline: 'Does More Context Make Models Understand Better?',
+    shortDesc:
+      'A controlled benchmark that holds the evidence fixed and buries it in up to ~12k tokens of context, measuring when NLP models stop being correct and well calibrated.',
+    tags: ['Transformers', 'BERT / RoBERTa', 'BM25', 'SQuAD 2.0', 'Statistics'],
+    url: 'https://github.com/0khacha/semantic-saturation',
+    metric: { value: '8/8', label: 'Models degrade with more context' },
+    results: [
+      { value: '25,950', label: 'Controlled test samples' },
+      { value: '8/8', label: 'Models significantly worse at N=100' },
+      { value: '−73.7', label: 'Largest drop, in points (BERT)' },
+    ],
+    overview:
+      'A team NLP research project at ENSIASD testing whether adding context helps or hurts understanding across topic classification (AG News), passage retrieval and extractive QA (SQuAD 2.0), using TF-IDF, BM25 and BERT-family encoders.',
+    architecture:
+      'Five axes varied one at a time from 1 to 100 paragraphs: dilution, hard-negative semantic noise, redundancy (exact copies vs MarianMT back-translated paraphrases), NER-swapped contradictions and signal position. Dataset invariants are enforced by tests, hypotheses were pre-registered, and significance uses bootstrap with Holm correction.',
+    impact:
+      'More context never helped: all 8 models got significantly worse from 1 to 100 paragraphs, while repeating the signal softened the decline for 4 of 8. Ships as a resumable, hash-verified benchmark that anyone can rerun.',
+    highlights: ['Pre-Registered Hypotheses', '5 Controlled Context Axes', 'Bootstrap + Holm Testing', 'Reproducible Dataset'],
+  },
+  {
+    id: 'agrovision',
+    name: 'AgroVision',
+    isNew: true,
+    category: 'Big Data · Distributed Analytics',
+    tagline: 'Agricultural Intelligence on ELK + Apache Spark',
+    shortDesc:
+      'An end-to-end big-data platform monitoring 600 farm parcels: Logstash validation, a 3-node Elasticsearch cluster, Spark batch and streaming, and GraphX water-dependency analysis.',
+    tags: ['Apache Spark', 'Structured Streaming', 'GraphX', 'Elasticsearch', 'Logstash', 'Kibana'],
+    url: 'https://github.com/0khacha/agrovision-elk-spark',
+    metric: { value: '3,248', label: 'Anomalies caught · 0 missed' },
+    results: [
+      { value: '51K', label: 'Events ingested & validated' },
+      { value: '0', label: 'Duplicates in streaming output' },
+      { value: '15/15', label: 'Cross-pipeline consistency checks' },
+    ],
+    overview:
+      'A team big-data project (ENSIASD) monitoring 600 parcels across 6 regions, 6 crops and 49 water sources: detecting water-stressed parcels, auditing NDVI and sensor quality, and finding the water sources that irrigation depends on most.',
+    architecture:
+      'A Logstash pipeline with custom Ruby validation routes 4,248 rejects by cause into a 3-node Elasticsearch 8.19 cluster with strict mappings. Spark batch analytics, Spark Structured Streaming with 5-minute windows and checkpointed recovery, and GraphX over a 755-vertex, 2,879-edge parcel–water graph feed results back into Elasticsearch and a Kibana decision dashboard.',
+    impact:
+      'Every injected anomaly detected with none missed, zero duplicate stream outputs with recovery verified after a mid-stream kill, and the most critical water source identified (34 dependent parcels). 15/15 consistency checks pass across history, stream and graph.',
+    highlights: ['3-Node Elasticsearch Cluster', 'Fault-Tolerant Streaming', 'GraphX Dependency Analysis', 'Kibana Decision Dashboard'],
+  },
+
+  // ─── Flagships ───
   {
     id: 'face-antispoofing',
     name: 'Face Anti-Spoofing',
@@ -70,7 +170,7 @@ const allProjects = [
     highlights: ['Bronze/Silver/Gold Lakehouse', 'Kafka Stream Ingestion', 'GNN & Sequence Models', 'FastAPI Microservices'],
   },
 
-  // ─── Set 2: Domain ML & Deep Learning ───
+  // ─── Deep Learning ───
   {
     id: 'fossilnet',
     name: 'FossilNet',
@@ -136,7 +236,7 @@ const allProjects = [
     highlights: ['Valence-Arousal Mapping', 'CNN-BiLSTM Architecture', 'Mel-Spectrogram Extraction', 'Continuous Timeline'],
   },
 
-  // ─── Set 3: Applied AI & Research ───
+  // ─── Applied AI ───
   {
     id: 'tifinagh',
     name: 'Tifinagh Recognizer',
@@ -152,38 +252,6 @@ const allProjects = [
     impact:
       'Achieved 97.4% test accuracy across 33 unique characters, providing instant predictions with confidence scores and enabling transcription of historical texts.',
     highlights: ['97.4% Recognition Accuracy', '33 Alphabet Symbols', 'Tkinter GUI & Image Pipeline', 'Preservation AI'],
-  },
-  {
-    id: 'ethics-classifier',
-    name: 'Ethics Classifier',
-    category: 'Machine Learning · Ethical AI',
-    tagline: 'Moral Dilemma Classification & Reasoning',
-    shortDesc: 'Supervised NLP pipeline classifying nuanced moral statements into Ethical vs. Unethical decisions with feature importance.',
-    tags: ['Scikit-learn', 'NLP', 'Feature Selection', 'Explainable AI'],
-    url: 'https://github.com/0khacha/ethics_classifier',
-    overview:
-      'A machine learning NLP pipeline designed to automatically classify complex moral statements and decision dilemmas into Ethical vs. Non-Ethical categories.',
-    architecture:
-      'Engineered with TF-IDF n-gram vectorization, Chi-square feature selection, and ensemble Scikit-learn classifiers with transparent feature importance ranking.',
-    impact:
-      'Provides interpretable reasoning attributes for normative decision-making systems and AI safety governance benchmarks.',
-    highlights: ['TF-IDF Feature Engineering', 'Ensemble Classification', 'Decision Explainability', 'NLP Machine Learning'],
-  },
-  {
-    id: 'plant-growth',
-    name: 'Plant Growth Predictor',
-    category: 'Green AI · Precision Agriculture',
-    tagline: 'Environmental Crop Growth Estimator',
-    shortDesc: 'Machine learning system estimating crop growth stages from soil, solar radiation, humidity, and climate parameters.',
-    tags: ['TensorFlow', 'FastAPI', 'Environmental ML', 'Precision Ag'],
-    url: 'https://github.com/0khacha/Plant-Growth-Predictor',
-    overview:
-      'A machine learning platform that predicts crop phenological development stages using multi-sensor environmental telemetry.',
-    architecture:
-      'Multi-variable neural network regression model trained on soil chemistry, sunlight index, irrigation frequency, and ambient humidity patterns.',
-    impact:
-      'Empowers precision agriculture systems to optimize dynamic irrigation schedules and forecast yield milestones accurately.',
-    highlights: ['Environmental Modeling', 'Regression Neural Network', 'Precision Agriculture', 'Multi-Sensor ML'],
   },
   {
     id: 'veyral',
@@ -202,6 +270,17 @@ const allProjects = [
     highlights: ['Multimodal AI Pipeline', 'Whisper Transcription', 'Retention Curve Modeling', 'Predictive Analytics'],
   },
 ];
+
+const projectsById = Object.fromEntries(allProjects.map((p) => [p.id, p]));
+
+const projectGroups = [
+  { label: 'Latest Research', ids: ['khettara', 'legal-rag', 'semantic-saturation', 'agrovision'] },
+  { label: 'Flagships', ids: ['behavia', 'darija-toxicity', 'geochem', 'face-antispoofing'] },
+  { label: 'Deep Learning', ids: ['fossilnet', 'neurophysics', 'music-mood'] },
+  { label: 'Applied AI', ids: ['tifinagh', 'chess-ai', 'veyral'] },
+].map((g) => ({ ...g, projects: g.ids.map((id) => projectsById[id]) }));
+
+const totalSystems = projectGroups.reduce((n, g) => n + g.projects.length, 0);
 
 function ArrowUpRight() {
   return (
@@ -234,6 +313,15 @@ function ProjectCard({ project, onClick, index }) {
   return (
     <div
       onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={`Open details for ${project.name}`}
       style={{ animationDelay: `${index * 60}ms` }}
       className="group project-card-animate py-6 sm:py-8 px-2 sm:px-4 border-b border-text-tertiary/15 hover:border-accent/40 transition-all duration-300 flex flex-col justify-between space-y-4 cursor-pointer relative"
     >
@@ -243,6 +331,12 @@ function ProjectCard({ project, onClick, index }) {
             <span className="text-xs font-mono text-accent">
               {project.category}
             </span>
+            {project.isNew && (
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-accent/10 text-accent">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                New
+              </span>
+            )}
             {project.isPrivate && (
               <span className="text-[10px] font-mono text-text-tertiary inline-flex items-center gap-1">
                 <LockIcon />
@@ -267,6 +361,17 @@ function ProjectCard({ project, onClick, index }) {
         <p className="text-xs sm:text-sm text-text-tertiary leading-relaxed mt-3 max-w-xl">
           {project.shortDesc}
         </p>
+
+        {project.metric && (
+          <div className="flex items-baseline gap-3 mt-5">
+            <span className="text-2xl sm:text-3xl font-mono font-semibold text-accent stat-glow tracking-tight">
+              {project.metric.value}
+            </span>
+            <span className="text-[11px] font-mono uppercase tracking-wider text-text-tertiary">
+              {project.metric.label}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-1.5 pt-2">
@@ -288,9 +393,8 @@ export default function Projects() {
   const [currentPage, setCurrentPage] = useState(0);
   const [activeProject, setActiveProject] = useState(null);
 
-  const pageSize = 4;
-  const totalPages = Math.ceil(allProjects.length / pageSize);
-  const currentProjects = allProjects.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+  const totalPages = projectGroups.length;
+  const currentProjects = projectGroups[currentPage].projects;
 
   // Close modal with ESC key
   useEffect(() => {
@@ -323,7 +427,7 @@ export default function Projects() {
             02 / Engineering Works
           </span>
           <span className="text-caption text-text-tertiary tracking-widest uppercase hidden sm:inline-block font-mono text-xs">
-            12 Systems · Computer Vision, NLP & Industrial ML
+            {totalSystems} Systems · Geospatial AI, NLP, Big Data & Deep Learning
           </span>
         </div>
 
@@ -339,14 +443,14 @@ export default function Projects() {
             </span>
           </h2>
           <p className="mt-6 text-lg sm:text-xl text-text-secondary leading-relaxed font-light max-w-3xl reveal reveal-delay-2">
-            Selected architectures spanning adversarial computer vision, dialectal NLP, industrial predictive modeling, and applied AI research.
+            From declassified spy-satellite film to trilingual legal retrieval and fault-tolerant Spark pipelines: systems built to be measured, reproduced and trusted.
           </p>
         </div>
 
         {/* Minimalist Line Switcher matching Feature tabs */}
         <div className="reveal reveal-delay-2 flex flex-wrap items-center justify-between gap-4 border-b border-text-tertiary/10 pb-3 mb-8">
           <div className="flex flex-wrap items-center gap-6 sm:gap-10">
-            {['Top Flagships', 'Domain ML', 'Applied AI & Research'].map((setName, idx) => (
+            {projectGroups.map(({ label: setName }, idx) => (
               <button
                 key={idx}
                 onClick={() => setCurrentPage(idx)}
@@ -433,6 +537,27 @@ export default function Projects() {
                   <CloseIcon />
                 </button>
               </div>
+
+              {/* Key Results — measured figures from the project's own evaluation */}
+              {activeProject.results && (
+                <div className="mt-4">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-text-tertiary">
+                    Key results
+                  </span>
+                  <div className="grid grid-cols-3 gap-2 mt-2">
+                    {activeProject.results.map((r) => (
+                      <div key={r.label} className="bg-accent/5 border border-accent/20 rounded-lg px-2 py-2.5 text-center">
+                        <span className="block text-lg sm:text-xl font-mono font-semibold text-accent tracking-tight">
+                          {r.value}
+                        </span>
+                        <span className="block text-[9.5px] leading-tight text-text-secondary mt-1">
+                          {r.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Highlights Chips */}
               <div className="grid grid-cols-2 gap-2 my-4">

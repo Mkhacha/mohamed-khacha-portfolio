@@ -7,15 +7,17 @@ const skillGroups = [
     domain: 'Deep Learning, Transformers & Statistical Learning',
     skills: [
       'Scikit-learn', 'TensorFlow', 'Keras', 'PyTorch', 'CNN',
-      'Swin Transformers', 'Transfer Learning', 'NLP', 'PINNs',
+      'Swin Transformers', 'U-Net', 'Transfer Learning', 'NLP', 'RAG',
+      'Hybrid Search (BM25 + Dense)', 'Remote Sensing', 'PINNs',
     ],
   },
   {
     name: 'Data Engineering & Big Data',
     domain: 'Distributed Pipelines & High-Throughput Storage',
     skills: [
-      'Hadoop', 'Spark', 'Kafka', 'MySQL', 'Oracle DB',
-      'MongoDB', 'PL/SQL', 'Power BI',
+      'Hadoop', 'Spark', 'Spark Streaming', 'GraphX', 'Kafka',
+      'Elasticsearch', 'Logstash', 'Kibana', 'Qdrant',
+      'MySQL', 'Oracle DB', 'MongoDB', 'PL/SQL', 'Power BI',
     ],
   },
   {
@@ -37,6 +39,7 @@ const skillGroups = [
     skills: [
       'UML', 'Merise', 'Supervised Learning',
       'Feature Engineering', 'Benchmarking Protocols',
+      'Bootstrap CIs & Significance Testing', 'Reproducible Research',
     ],
   },
 ]
